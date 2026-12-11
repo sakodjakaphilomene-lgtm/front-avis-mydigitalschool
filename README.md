@@ -4,6 +4,8 @@ Interface web de l'application d'avis MyDigitalSchool. Elle permet de créer un 
 
 **Démo en ligne : [front-avis-mydigitalschool.vercel.app](https://front-avis-mydigitalschool.vercel.app)**
 
+Projet réalisé par **DJAKA**, étudiante en BTS SIO option SLAM.
+
 ## Fonctionnalités
 - Inscription et connexion
 - Mot de passe oublié et réinitialisation par e-mail
