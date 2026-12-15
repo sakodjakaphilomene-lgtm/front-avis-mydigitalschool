@@ -1,98 +1,34 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { useParams } from 'next/navigation'
+import Link from 'next/link'
+import { api } from '@/lib/api'
+import ReviewCard from '@/components/review-card'
+import Loader from '@/components/loader'
+import Alert from '@/components/alert'
 
-export default function ModifierAvis() {
+export default function AvisDetail() {
   const { id } = useParams()
-  const router = useRouter()
-
-  const [name, setName] = useState('')
-  const [rating, setRating] = useState('')
-  const [description, setDescription] = useState('')
+  const [review, setReview] = useState(null)
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/avis/${id}`)
-      .then((res) => res.json())
-      .then((data) => {
-        setName(data.name)
-        setRating(data.rating)
-        setDescription(data.description)
-      })
+    api(`/avis/${id}`)
+      .then(setReview)
+      .catch((err) => setError(err.message))
   }, [id])
 
- async function modifier(e) {
-  e.preventDefault()
-
-  try {
-
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/avis/${id}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name,
-          description,
-          rating: Number(rating),
-        }),
-      }
-    )
-
-    const data = await response.json()
-
-    if (!response.ok) {
-      alert(data.error)
-      return
-    }
-
-    alert(data.message)
-    router.push("/avis")
-
-  } catch (error) {
-
-    console.error(error)
-    alert("Erreur lors de la modification")
-
-  }
-}
-
-
-
   return (
-    <form
-      onSubmit={modifier}
-      className="p-10 space-y-4"
-    >
-      <h1 className="text-3xl font-bold">
-        Modifier un avis
-      </h1>
-
-      <input
-        className="border p-2 w-full"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
-
-      <input
-        className="border p-2 w-full"
-        value={rating}
-        onChange={(e) => setRating(e.target.value)}
-      />
-
-      <textarea
-        className="border p-2 w-full"
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-      />
-
-      <button
-        className="bg-blue-600 text-white px-5 py-2 rounded"
-      >
-        Enregistrer
-      </button>
-    </form>
+    <div className="mx-auto max-w-2xl px-6 py-12">
+      <Link href="/" className="text-sm font-semibold text-indigo-600 hover:text-indigo-500">
+        ← Retour aux avis
+      </Link>
+      <div className="mt-6">
+        {error && <Alert type="error">{error}</Alert>}
+        {!review && !error && <Loader />}
+        {review && <ReviewCard review={review} />}
+      </div>
+    </div>
   )
 }

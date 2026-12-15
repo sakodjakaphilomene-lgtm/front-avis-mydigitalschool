@@ -1,127 +1,108 @@
 'use client'
 
 import { useState } from 'react'
-import {
-  Dialog,
-  DialogPanel,
-  PopoverGroup,
-} from '@headlessui/react'
-
-import {
-  Bars3Icon,
-  XMarkIcon,
-} from '@heroicons/react/24/outline'
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
+import { Dialog, DialogPanel } from '@headlessui/react'
+import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline'
+import { useAuth } from './auth-provider'
+import Logo from './logo'
+import Button from './button'
 
 export default function Navbar() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [open, setOpen] = useState(false)
+  const { user, isAdmin, signOut } = useAuth()
+  const pathname = usePathname()
+  const router = useRouter()
+
+  // Les liens changent selon que la personne est connectée et selon son rôle.
+  const links = [
+    { href: '/', label: 'Les avis' },
+    { href: '/avis/nouveau', label: 'Donner mon avis' },
+    ...(user ? [{ href: '/mes-avis', label: 'Mes avis' }] : []),
+    ...(isAdmin ? [{ href: '/admin', label: 'Modération' }] : []),
+  ]
+
+  const logout = () => {
+    signOut()
+    setOpen(false)
+    router.push('/')
+  }
+
+  const linkClass = (href) =>
+    `text-sm font-semibold ${pathname === href ? 'text-indigo-600' : 'text-slate-700 hover:text-slate-900'}`
 
   return (
-    <header className="bg-white">
-      <nav
-        aria-label="Global"
-        className="mx-auto flex max-w-7xl items-center justify-between p-6 lg:px-8"
-      >
-        <div className="flex lg:flex-1">
-          <a href="/" className="-m-1.5 p-1.5">
-            <span className="sr-only">MyDigitalSchool Avis</span>
-            <img
-              alt="MyDigitalSchool"
-              src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=600"
-              className="h-8 w-auto"
-            />
-          </a>
+    <header className="border-b border-slate-200 bg-white/90 backdrop-blur">
+      <nav aria-label="Navigation principale" className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4">
+        <Logo />
+
+        <div className="hidden items-center gap-8 md:flex">
+          {links.map((l) => (
+            <Link key={l.href} href={l.href} className={linkClass(l.href)} aria-current={pathname === l.href ? 'page' : undefined}>
+              {l.label}
+            </Link>
+          ))}
         </div>
 
-        <div className="flex lg:hidden">
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            className="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-gray-700"
-          >
-            <span className="sr-only">Ouvrir le menu</span>
-            <Bars3Icon aria-hidden="true" className="size-6" />
-          </button>
+        <div className="hidden items-center gap-3 md:flex">
+          {user ? (
+            <>
+              <span className="text-sm text-slate-600">Bonjour {user.name}</span>
+              <Button variant="secondary" onClick={logout}>
+                Déconnexion
+              </Button>
+            </>
+          ) : (
+            <>
+              <Link href="/connexion" className="text-sm font-semibold text-slate-700 hover:text-slate-900">
+                Connexion
+              </Link>
+              <Button href="/inscription">Créer un compte</Button>
+            </>
+          )}
         </div>
 
-        <PopoverGroup className="hidden lg:flex lg:gap-x-12">
-          <a href="/" className="text-sm font-semibold text-gray-900">
-            Accueil
-          </a>
-
-          <a href="/avis" className="text-sm font-semibold text-gray-900">
-            Avis
-          </a>
-
-          <a href="/register" className="text-sm font-semibold text-gray-900">
-            Inscription
-          </a>
-        </PopoverGroup>
-
-        <div className="hidden lg:flex lg:flex-1 lg:justify-end">
-          <a href="/" className="text-sm font-semibold text-gray-900">
-            Connexion <span aria-hidden="true">&rarr;</span>
-          </a>
-        </div>
+        <button type="button" onClick={() => setOpen(true)} className="-m-2 rounded-md p-2 text-slate-700 md:hidden">
+          <span className="sr-only">Ouvrir le menu</span>
+          <Bars3Icon aria-hidden="true" className="size-6" />
+        </button>
       </nav>
 
-      <Dialog
-        open={mobileMenuOpen}
-        onClose={setMobileMenuOpen}
-        className="lg:hidden"
-      >
-        <div className="fixed inset-0 z-50" />
-
-        <DialogPanel className="fixed inset-y-0 right-0 z-50 w-full overflow-y-auto bg-white p-6 sm:max-w-sm sm:ring-1 sm:ring-gray-900/10">
+      <Dialog open={open} onClose={setOpen} className="md:hidden">
+        <div className="fixed inset-0 z-40 bg-slate-900/20" aria-hidden="true" />
+        <DialogPanel className="fixed inset-y-0 right-0 z-50 w-full max-w-xs overflow-y-auto bg-white p-6 shadow-xl">
           <div className="flex items-center justify-between">
-            <a href="/" className="-m-1.5 p-1.5">
-              <span className="sr-only">MyDigitalSchool Avis</span>
-              <img
-                alt="MyDigitalSchool"
-                src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=600"
-                className="h-8 w-auto"
-              />
-            </a>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(false)}
-              className="-m-2.5 rounded-md p-2.5 text-gray-700"
-            >
+            <Logo />
+            <button type="button" onClick={() => setOpen(false)} className="-m-2 rounded-md p-2 text-slate-700">
               <span className="sr-only">Fermer le menu</span>
               <XMarkIcon aria-hidden="true" className="size-6" />
             </button>
           </div>
-
-          <div className="mt-6">
-            <div className="flex flex-col gap-4">
-              <a
-                href="/"
-                className="text-base font-semibold text-gray-900"
-              >
-                Accueil
-              </a>
-
-              <a
-                href="/avis"
-                className="text-base font-semibold text-gray-900"
-              >
-                Avis
-              </a>
-
-              <a
-                href="/register"
-                className="text-base font-semibold text-gray-900"
-              >
-                Inscription
-              </a>
-
-              <a
-                href="/"
-                className="text-base font-semibold text-gray-900"
-              >
-                Connexion
-              </a>
-            </div>
+          <div className="mt-8 flex flex-col gap-5">
+            {links.map((l) => (
+              <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className={linkClass(l.href)}>
+                {l.label}
+              </Link>
+            ))}
+            <hr className="border-slate-200" />
+            {user ? (
+              <>
+                <p className="text-sm text-slate-600">Connecté(e) : {user.name}</p>
+                <Button variant="secondary" onClick={logout}>
+                  Déconnexion
+                </Button>
+              </>
+            ) : (
+              <>
+                <Link href="/connexion" onClick={() => setOpen(false)} className={linkClass('/connexion')}>
+                  Connexion
+                </Link>
+                <Button href="/inscription" onClick={() => setOpen(false)}>
+                  Créer un compte
+                </Button>
+              </>
+            )}
           </div>
         </DialogPanel>
       </Dialog>
