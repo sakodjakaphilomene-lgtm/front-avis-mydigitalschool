@@ -58,39 +58,38 @@ function LoginForm() {
 function ConnexionPage() {
   const params = useSearchParams()
   const equipe = params.get('suite') === '/admin'
+  const tab = (active) =>
+    `flex-1 rounded-lg px-3 py-2.5 text-center text-sm font-semibold transition ${
+      active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white hover:text-slate-900'
+    }`
   return (
     <FormCard
-      title={equipe ? 'Espace équipe de l\u2019école' : 'Connexion'}
+      title="Connexion"
       subtitle={
         equipe
-          ? 'Réservé aux administrateurs : connectez-vous pour relire et valider les avis.'
-          : 'Connectez-vous pour donner votre avis.'
+          ? 'Réservé aux administrateurs de l\u2019école : relisez et validez les avis.'
+          : 'Connectez-vous pour donner votre avis et suivre vos avis.'
       }
       footer={
-        equipe ? (
-          <>
-            Vous êtes étudiant ?{' '}
-            <Link href="/connexion" className="font-semibold text-indigo-600 hover:text-indigo-500">
-              Connexion étudiant
-            </Link>
-          </>
-        ) : (
+        equipe ? null : (
           <>
             Pas encore de compte ?{' '}
             <Link href="/inscription" className="font-semibold text-indigo-600 hover:text-indigo-500">
-              Créer un compte
+              Créer un compte étudiant
             </Link>
-            <span className="mt-3 block">
-              Vous faites partie de l&apos;équipe de l&apos;école ?{' '}
-              <Link href="/connexion?suite=/admin" className="font-semibold text-indigo-600 hover:text-indigo-500">
-                Espace modération
-              </Link>
-            </span>
           </>
         )
       }
     >
-      <LoginForm />
+      <div role="tablist" aria-label="Type de compte" className="mb-6 flex gap-1 rounded-xl bg-slate-100 p-1">
+        <Link href="/connexion" role="tab" aria-selected={!equipe} className={tab(!equipe)} replace>
+          Étudiant
+        </Link>
+        <Link href="/connexion?suite=/admin" role="tab" aria-selected={equipe} className={tab(equipe)} replace>
+          Administrateur
+        </Link>
+      </div>
+      <LoginForm key={equipe ? 'admin' : 'etudiant'} />
     </FormCard>
   )
 }
