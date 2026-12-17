@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import Link from 'next/link'
 import { api } from '@/lib/api'
 import RequireAuth from '@/components/require-auth'
 import ReviewCard from '@/components/review-card'
@@ -49,6 +50,9 @@ function AdminContent() {
     <div className="mx-auto max-w-4xl px-6 py-12">
       <h1 className="text-3xl font-bold tracking-tight text-slate-900">Modération des avis</h1>
       <p className="mt-2 text-slate-600">Validez les avis avant qu&apos;ils n&apos;apparaissent sur le site.</p>
+      <Link href="/admin/demandes" className="mt-3 inline-block text-sm font-semibold text-indigo-600 hover:text-indigo-500">
+        Demandes d&apos;accès administrateur →
+      </Link>
 
       <div role="tablist" className="mt-8 inline-flex rounded-lg bg-slate-200/70 p-1">
         {TABS.map((t) => (

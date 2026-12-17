@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useAuth } from './auth-provider'
 import Loader from './loader'
@@ -25,6 +26,9 @@ export default function RequireAuth({ admin = false, children }) {
           Cette page est réservée à l&apos;équipe de l&apos;école. Vous êtes connecté avec un compte étudiant :
           déconnectez-vous, puis reconnectez-vous avec un compte administrateur.
         </p>
+        <Link href="/demande-acces" className="mt-4 inline-block text-sm font-semibold text-indigo-600 hover:text-indigo-500">
+          Vous faites partie de l&apos;équipe ? Demander un accès
+        </Link>
       </div>
     )
   }

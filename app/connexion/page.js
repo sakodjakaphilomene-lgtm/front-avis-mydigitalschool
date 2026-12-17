@@ -71,7 +71,17 @@ function ConnexionPage() {
           : 'Connectez-vous pour donner votre avis et suivre vos avis.'
       }
       footer={
-        equipe ? null : (
+        equipe ? (
+          <>
+            Vous faites partie de l&apos;équipe mais n&apos;avez pas encore d&apos;accès ?{' '}
+            <Link href="/demande-acces" className="font-semibold text-indigo-600 hover:text-indigo-500">
+              Demander un accès
+            </Link>
+            <span className="mt-2 block text-xs text-slate-500">
+              Créez d&apos;abord un compte, puis envoyez votre demande : un administrateur la vérifiera.
+            </span>
+          </>
+        ) : (
           <>
             Pas encore de compte ?{' '}
             <Link href="/inscription" className="font-semibold text-indigo-600 hover:text-indigo-500">
