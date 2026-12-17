@@ -21,7 +21,10 @@ export default function RequireAuth({ admin = false, children }) {
     return (
       <div className="mx-auto max-w-xl px-6 py-20 text-center">
         <h1 className="text-2xl font-bold text-slate-900">Accès réservé</h1>
-        <p className="mt-2 text-slate-600">Cette page est réservée aux administrateurs.</p>
+        <p className="mt-2 text-slate-600">
+          Cette page est réservée à l&apos;équipe de l&apos;école. Vous êtes connecté avec un compte étudiant :
+          déconnectez-vous, puis reconnectez-vous avec un compte administrateur.
+        </p>
       </div>
     )
   }

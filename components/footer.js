@@ -4,7 +4,10 @@ export default function Footer() {
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-6 text-sm text-slate-500 sm:flex-row sm:justify-between">
         <p>© 2026 DJAKA — projet réalisé en BTS SIO option SLAM.</p>
         <p>
-          Code source :{' '}
+          <a className="font-medium text-slate-700 hover:text-indigo-600" href="/connexion?suite=/admin">
+            Espace équipe de l&apos;école
+          </a>{' '}
+          · Code source :{' '}
           <a className="font-medium text-slate-700 hover:text-indigo-600" href="https://github.com/sakodjakaphilomene-lgtm/front-avis-mydigitalschool">
             front
           </a>{' '}

@@ -21,15 +21,17 @@ function LoginForm() {
 
   // Après la connexion, on revient sur la page demandée (seulement une page du site).
   const next = params.get('suite')
-  const destination = next && next.startsWith('/') && !next.startsWith('//') ? next : '/'
+  const destination = next && next.startsWith('/') && !next.startsWith('//') ? next : null
 
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
     setSending(true)
     try {
-      signIn(await api('/login', { method: 'POST', body: { email, password } }))
-      router.push(destination)
+      const session = await api('/login', { method: 'POST', body: { email, password } })
+      signIn(session)
+      // Un administrateur arrive directement sur l'espace de modération.
+      router.push(destination || (session.user?.role === 'ADMIN' ? '/admin' : '/'))
     } catch (err) {
       setError(err.message)
       setSending(false)
@@ -53,23 +55,50 @@ function LoginForm() {
   )
 }
 
-export default function Connexion() {
+function ConnexionPage() {
+  const params = useSearchParams()
+  const equipe = params.get('suite') === '/admin'
   return (
     <FormCard
-      title="Connexion"
-      subtitle="Connectez-vous pour donner votre avis."
+      title={equipe ? 'Espace équipe de l\u2019école' : 'Connexion'}
+      subtitle={
+        equipe
+          ? 'Réservé aux administrateurs : connectez-vous pour relire et valider les avis.'
+          : 'Connectez-vous pour donner votre avis.'
+      }
       footer={
-        <>
-          Pas encore de compte ?{' '}
-          <Link href="/inscription" className="font-semibold text-indigo-600 hover:text-indigo-500">
-            Créer un compte
-          </Link>
-        </>
+        equipe ? (
+          <>
+            Vous êtes étudiant ?{' '}
+            <Link href="/connexion" className="font-semibold text-indigo-600 hover:text-indigo-500">
+              Connexion étudiant
+            </Link>
+          </>
+        ) : (
+          <>
+            Pas encore de compte ?{' '}
+            <Link href="/inscription" className="font-semibold text-indigo-600 hover:text-indigo-500">
+              Créer un compte
+            </Link>
+            <span className="mt-3 block">
+              Vous faites partie de l&apos;équipe de l&apos;école ?{' '}
+              <Link href="/connexion?suite=/admin" className="font-semibold text-indigo-600 hover:text-indigo-500">
+                Espace modération
+              </Link>
+            </span>
+          </>
+        )
       }
     >
-      <Suspense>
-        <LoginForm />
-      </Suspense>
+      <LoginForm />
     </FormCard>
+  )
+}
+
+export default function Connexion() {
+  return (
+    <Suspense>
+      <ConnexionPage />
+    </Suspense>
   )
 }
